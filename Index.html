@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#131322">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Duo AI">
+<title>Duo AI — English & Funny AI Coach</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    margin: 0;
+    background: #0a0a12;
+    color: #fff;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    padding-bottom: 96px;
+    user-select: none;
+  }
+  input, textarea, select {
+    user-select: text;
+  }
+  .app-shell {
+    max-width: 520px;
+    margin: 0 auto;
+    min-height: 100vh;
+    background: #131322;
+    box-shadow: 0 0 40px rgba(0,0,0,0.65);
+    position: relative;
+  }
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgba(24, 24, 42, 0.96);
+    backdrop-filter: blur(12px);
+    padding: 13px 14px;
+    border-bottom: 1px solid #262640;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+  }
+  header h1 {
+    color: #c4b5fd;
+    font-size: 17px;
+    margin: 0;
+    white-space: nowrap;
+  }
+  .stats-row {
+    display: flex;
+    gap: 5px;
+    align-items: center;
+  }
+  .badge {
+    background: #272744;
+    color: #c4b5fd;
+    padding: 4px 8px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: bold;
+    white-space: nowrap;
+  }
+  .badge-xp {
+    background: rgba(250, 204, 21, 0.15);
+    color: #fde047;
+  }
+  .badge-streak {
+    background: rgba(251, 146, 60, 0.18);
+    color: #fdba74;
+  }
+  .badge-hearts {
+    background: rgba(244, 63, 94, 0.18);
+    color: #fda4af;
+  }
+  .voice-toggle-btn {
+    background: #272744;
+    color: #38bdf8;
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    padding: 4px 8px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: bold;
+  }
+  .voice-toggle-btn.muted {
+    color: #94a3b8;
+    border-color: #38385c;
+  }
+  main {
+    padding: 15px;
+  }
+  .card {
+    background: linear-gradient(160deg, #1e1e34 0%, #171728 100%);
+    padding: 18px;
+    border-radius: 18px;
+    margin-bottom: 16px;
+    border: 1px solid #2c2c4a;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+  }
+  .hero-banner {
+    background: linear-gradient(135deg, rgba(139, 92, 246, 0.28), rgba(236, 72, 153, 0.16), rgba(56, 189, 248, 0.12));
+    border: 1px solid rgba(167, 139, 250, 0.35);
+    border-radius: 16px;
+    padding: 14px;
+    margin-bottom: 14px;
+  }
+  .master-banner {
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(56, 189, 248, 0.16), rgba(139, 92, 246, 0.18));
+    border: 1px solid rgba(52, 211, 153, 0.4);
+    border-radius: 16px;
+    padding: 15px;
+    margin-bottom: 14px;
+  }
+  .ai-coach-card {
+    background: linear-gradient(150deg, rgba(244, 63, 94, 0.14), rgba(139, 92, 246, 0.2), rgba(56, 189, 248, 0.12));
+    border: 1px solid rgba(244, 114, 182, 0.4);
+    border-radius: 18px;
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+  h2 {
+    margin-top: 0;
+    font-size: 18px;
+  }
+  h3 {
+    margin: 14px 0 8px 0;
+    font-size: 15px;
+    color: #ddd6fe;
+  }
+  input, textarea, select {
+    width: 100%;
+    padding: 12px 13px;
+    margin: 8px 0;
+    background: #11111d;
+    color: white;
+    border: 1px solid #38385c;
+    border-radius: 12px;
+    font-size: 14.5px;
+  }
+  input:focus, textarea:focus, select:focus {
+    outline: none;
+    border-color: #8b5cf6;
+  }
+  button {
+    background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+    color: white;
+    border: 0;
+    border-radius: 12px;
+    padding: 11px 15px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.1s, opacity 0.2s;
+  }
+  button:active {
+    transform: scale(0.97);
+  }
+  .btn-full {
+    width: 100%;
+    margin-top: 8px;
+  }
+  .secondary-btn {
+    background: #2d2d4a;
+    color: #e2e8f0;
+  }
+  .guest-btn {
+    background: linear-gradient(135deg, #059669, #10b981);
+    color: #fff;
+  }
+  .master-btn {
+    background: linear-gradient(135deg, #0ea5e9, #8b5cf6);
+    color: #fff;
+  }
+  .joke-btn {
+    background: linear-gradient(135deg, #ec4899, #8b5cf6);
+    color: #fff;
+  }
+  .filter-bar {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .filter-btn {
+    flex: 1;
+    padding: 8px;
+    font-size: 12px;
+    background: #161626;
+    color: #a1a1bd;
+    border: 1px solid #2c2c4a;
+  }
+  .filter-btn.active {
+    background: #2d2654;
+    color: #c4b5fd;
+    border-color: #8b5cf6;
+  }
+  .audio-btn {
+    background: #272744;
+    color: #a78bfa;
+    padding: 8px 11px;
+    font-size: 12px;
+    border-radius: 10px;
+    flex-shrink: 0;
+    border: 1px solid rgba(167, 139, 250, 0.25);
+  }
+  .save-word-btn {
+    background: #1a2838;
+    color: #38bdf8;
+    padding: 8px 10px;
+    font-size: 12px;
+    border-radius: 10px;
+    flex-shrink: 0;
+    border: 1px solid rgba(56, 189, 248, 0.3);
+  }
+  .save-word-btn.saved {
+    background: rgba(16, 185, 129, 0.18);
+    color: #34d399;
+    border-color: rgba(52, 211, 153, 0.4);
+  }
+  .mic-btn {
+    background: #172554;
+    border: 1px solid #3b82f6;
+    color: #93c5fd;
+    width: 100%;
+    margin-top: 8px;
+  }
+  .mic-btn.listening {
+    background: #7f1d1d;
+    border-color: #ef4444;
+    color: #fca5a5;
+  }
+  .small {
+    color: #a1a1bd;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .hidden {
+    display: none !important;
+  }
+  .progress-track {
+    width: 100%;
+    height: 10px;
+    background: #11111d;
+    border-radius: 10px;
+    overflow: hidden;
+    margin: 10px 0 12px 0;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #8b5cf6, #ec4899, #38bdf8);
+    width: 0%;
+    transition: width 0.35s ease;
+  }
+  .path-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 8px;
+  }
+  .lesson-item {
+    background: #161626;
+    border: 1px solid #282842;
+    border-radius: 16px;
+    padding: 13px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+  }
+  .lesson-item.is-done {
+    border-color: rgba(52, 211, 153, 0.35);
+  }
+  .lesson-node-badge {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+    color: #fff;
+    font-weight: 800;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .lesson-item.is-done .lesson-node-badge {
+    background: linear-gradient(135deg, #059669, #10b981);
+  }
+  .lesson-info {
+    flex: 1;
+    min-width: 0;
+  }
+  .lesson-info h3 {
+    margin: 0 0 3px 0;
+    font-size: 15px;
+    color: #f3f4f6;
+  }
+  .status-pill {
+    font-size: 11px;
+    padding: 5px 9px;
+    border-radius: 8px;
+    white-space: nowrap;
+    font-weight: bold;
+  }
+  .status-done {
+    background: rgba(16, 185, 129, 0.15);
+    color: #34d399;
+  }
+  .status-open {
+    background: rgba(139, 92, 246, 0.2);
+    color: #c4b5fd;
+  }
+  .notes-box {
+    background: #151526;
+    border-left: 4px solid #8b5cf6;
+    padding: 13px 14px;
+    border-radius: 10px;
+    margin: 12px 0 16px 0;
+    font-size: 14px;
+    line-height: 1.65;
+    color: #e2e8f0;
+  }
+  .dialogue-box {
+    background: #141829;
+    border: 1px solid #263052;
+    padding: 13px 14px;
+    border-radius: 12px;
+    margin: 14px 0;
+    font-size: 13.5px;
+    line-height: 1.7;
+    color: #cbd5e1;
+  }
+  .phrase-row {
+    background: #131322;
+    padding: 12px;
+    border-radius: 12px;
+    margin-bottom: 9px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    border: 1px solid #25253e;
+  }
+  .phrase-actions {
+    display: flex;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .phrase-en {
+    font-weight: bold;
+    color: #fff;
+    font-size: 14.5px;
+  }
+  .phrase-hi {
+    color: #a1a1bd;
+    font-size: 12.5px;
+    margin-top: 3px;
+  }
+  .practice-box {
+    background: #161628;
+    border: 1px dashed #4c4c7a;
+    padding: 14px;
+    border-radius: 12px;
+    margin: 14px 0;
+  }
+  .answer {
+    display: block;
+    width: 100%;
+    text-align: left;
+    margin-bottom: 8px;
+    background: #25253e;
+  }
+  .feedback-banner {
+    margin-top: 10px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: bold;
+    display: none;
+  }
+  .feedback-banner.ok {
+    display: block;
+    background: rgba(16, 185, 129, 0.16);
+    border: 1px solid rgba(52, 211, 153, 0.45);
+    color: #34d399;
+  }
+  .feedback-banner.err {
+    display: block;
+    background: rgba(239, 68, 68, 0.16);
+    border: 1px solid rgba(248, 113, 113, 0.45);
+    color: #fca5a5;
+  }
+  .ai-pill-row {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin: 8px 0 10px 0;
+  }
+  .ai-chip-btn {
+    background: #1a1a30;
+    color: #ddd6fe;
+    border: 1px solid rgba(167, 139, 250, 0.35);
+    padding: 6px 10px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 600;
+  }
+  .ai-response-box {
+    background: #121222;
+    border: 1px solid #313154;
+    border-radius: 14px;
+    padding: 13px;
+    margin-top: 12px;
+    font-size: 13.5px;
+    line-height: 1.65;
+    color: #e2e8f0;
+  }
+  .ai-tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 3px 8px;
+    border-radius: 8px;
+    margin-bottom: 6px;
+    background: rgba(244, 114, 182, 0.18);
+    color: #f9a8d4;
+  }
+  .saved-word-item {
+    background: #131322;
+    border: 1px solid #282844;
+    border-radius: 12px;
+    padding: 11px 12px;
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .del-btn {
+    background: rgba(239, 68, 68, 0.16);
+    color: #fca5a5;
+    border: 1px solid rgba(248, 113, 113, 0.35);
+    padding: 6px 9px;
+    font-size: 11.5px;
+    border-radius: 8px;
+  }
+  .voice-row-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+  }
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 520px;
+    background: rgba(22, 22, 38, 0.98);
+    backdrop-filter: blur(12px);
+    border-top: 1px solid #2a2a46;
+    display: flex;
+    justify-content: space-around;
+    padding: 8px 0 12px 0;
+    z-index: 100;
+  }
+  .nav-btn {
+    background: none;
+    color: #8e8ea8;
+    padding: 4px 6px;
+    font-size: 10.5px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    border-radius: 8px;
+  }
+  .nav-btn span.icon {
+    font-size: 18px;
+  }
+  .nav-btn.active {
+    color: #c4b5fd;
+  }
+</style>
+</head>
+<body>
+
+<div class="app-shell">
+  <header>
+    <h1>🎓 Duo AI</h1>
+    <div class="stats-row">
+      <button id="voiceToggleBtn" class="voice-toggle-btn" onclick="toggleVoice()">🔊</button>
+      <span id="streakBadge" class="badge badge-streak">🔥 1d</span>
+      <span id="heartsBadge" class="badge badge-hearts">❤️ 5</span>
+      <span id="xpBadge" class="badge badge-xp">⚡ 0</span>
+      <span id="headerBadge" class="badge">0/18</span>
+    </div>
+  </header>
+
+  <main>
+    <!-- AUTH -->
+    <section id="auth" class="card">
+      <div class="hero-banner">
+        <h2 style="margin-bottom:6px;">Welcome Back 👋</h2>
+        <p class="small" style="margin:0;color:#e2e8f0;">
+          अपना <b>Email</b> डालकर <b>Direct Login</b> करें या सीधे <b>Guest</b> मोड में शुरू करें। पुराने लेसन, AI चुटकुले, और इंग्लिश प्रैक्टिस सब सेव रहेंगे।
+        </p>
+      </div>
+      <input id="email" type="email" autocomplete="email" placeholder="Apna Email address likhein">
+      <input id="password" type="password" autocomplete="current-password" placeholder="Password (optional)">
+      <button class="btn-full" onclick="login()">🔓 Direct Login</button>
+      <div id="savedAccountsBox" style="margin-top:10px;"></div>
+      <button class="btn-full secondary-btn" onclick="signup()">Create New Account</button>
+      <button class="btn-full guest-btn" onclick="continueAsGuest()">🚀 Continue as Guest</button>
+      <p id="message" class="small" style="margin-top:10px;color:#f87171;"></p>
+    </section>
+
+    <!-- APP SCREENS -->
+    <div id="appScreens" class="hidden">
+
+      <!-- TAB 1: 18 LESSONS + COMPLETED/PREVIOUS LESSONS -->
+      <section id="tab-lessons">
+        <div id="lessonsListView">
+          <div class="card">
+            <div class="hero-banner">
+              <h2 style="margin-bottom:4px;">🗺️ English Learning Path (18 Lessons)</h2>
+              <p id="progressText" class="small" style="margin:0;">0 of 18 lessons completed (0%)</p>
+              <div class="progress-track">
+                <div id="progressBar" class="progress-fill"></div>
+              </div>
+              <div class="voice-row-actions">
+                <button class="audio-btn" onclick="speakText('Welcome to Duo AI! Tap any lesson to learn English and have fun with jokes.')">🔊 Voice Intro</button>
+                <button class="audio-btn" onclick="stopSpeaking()">⏹ Stop</button>
+                <button class="audio-btn" onclick="refillHearts()">❤️ Refill Hearts</button>
+              </div>
+            </div>
+
+            <div class="master-banner">
+              <div style="font-size:12px;font-weight:800;color:#34d399;">⚡ QUICK REVISION & SAVED WORDS</div>
+              <div class="small" style="color:#e2e8f0;margin-top:3px;">
+                पिछले पूरे किए गए लेसन (Completed Lessons) पर क्लिक करके आप उन्हें कभी भी दोहरा सकते हैं।
+              </div>
+              <div class="voice-row-actions">
+                <button class="master-btn" onclick="startQuickJokeQuiz()">😂 Funny English Quiz (+15 XP)</button>
+                <button class="secondary-btn" onclick="switchTab('vocab')">📖 Saved Words (<span id="savedWordsCount">0</span>)</button>
+              </div>
+              <div id="quickQuizBox" class="practice-box hidden">
+                <div id="quickQuizPrompt" style="font-weight:700;margin-bottom:8px;"></div>
+                <div id="quickQuizOptions"></div>
+                <div id="quickQuizFeedback" class="feedback-banner"></div>
+              </div>
+            </div>
+
+            <input id="lessonSearch" type="text" placeholder="🔍 Search lesson (e.g., Tense, Interview, Slang)..." oninput="renderLessonsList()">
+
+            <div class="filter-bar">
+              <button id="filterAll" class="filter-btn active" onclick="setLessonFilter('all', this)">All (18)</button>
+              <button id="filterPending" class="filter-btn" onclick="setLessonFilter('pending', this)">Pending</button>
+              <button id="filterDone" class="filter-btn" onclick="setLessonFilter('done', this)">Completed (पिछले)</button>
+            </div>
+
+            <div id="lessonsContainer" class="path-wrap"></div>
+          </div>
+        </div>
+
+        <!-- LESSON READER -->
+        <div id="lessonReaderView" class="card hidden">
+          <button class="secondary-btn" onclick="closeLesson()" style="margin-bottom:12px;">← Back to Lessons</button>
+          <div id="reviewModeBanner" class="feedback-banner ok hidden" style="margin-bottom:10px;">
+            🔁 Review Mode: आप इस पिछले लेसन को दोबारा दोहरा रहे हैं!
+          </div>
+          <h2 id="viewerTitle" style="color:#c4b5fd;margin-bottom:4px;"></h2>
+          <p id="viewerDesc" class="small" style="margin-top:0;"></p>
+          <div class="notes-box" id="viewerNotes"></div>
+          <div class="dialogue-box" id="viewerDialogue"></div>
+          <h3>🗣️ Key Phrases & Examples</h3>
+          <div id="viewerPhrases"></div>
+
+          <div class="practice-box">
+            <h3 style="margin-top:0;">🧠 Quick Practice Check</h3>
+            <p id="quizQuestion" style="font-weight:600;margin-bottom:10px;"></p>
+            <div id="quizOptions"></div>
+            <div id="quizFeedback" class="feedback-banner"></div>
+          </div>
+
+          <button id="completeBtn" class="btn-full" onclick="completeLesson()">✅ Complete Lesson & Earn +25 XP</button>
+        </div>
+      </section>
+
+      <!-- TAB 2: FUNNY AI BUDDY & ENGLISH COACH -->
+      <section id="tab-ai" class="hidden">
+        <div class="ai-coach-card">
+          <h2 style="margin-bottom:4px;">😂 AI Masti & English Coach</h2>
+          <p class="small" style="margin:0;color:#e2e8f0;">
+            यह AI दोस्त हंसी-मज़ाक और चुटकुले सुनाता है, साथ ही आपकी इंग्लिश सुधारता और नए शब्द सिखाता है।
+          </p>
+
+          <div class="ai-pill-row">
+            <button class="ai-chip-btn" onclick="tellFunnyJoke()">😂 चुटकुला सुनाओ (Joke)</button>
+            <button class="ai-chip-btn" onclick="setAiPrompt('Tell me a funny English pun and explain its meaning in Hindi.')">🤣 English Pun</button>
+            <button class="ai-chip-btn" onclick="setAiPrompt('Give me 3 daily English sentences with Hindi meaning and a funny tip.')">💬 Daily English</button>
+          </div>
+
+          <textarea id="aiUserInput" rows="3" placeholder="यहाँ इंग्लिश में कोई वाक्य लिखें (AI गलती सुधारेगा और मज़ाक भी करेगा) या चुटकुला माँगें..."></textarea>
+
+          <div class="voice-row-actions">
+            <button class="joke-btn" style="flex:1;" onclick="askFunnyAi()">✨ Chat & Learn (+10 XP)</button>
+            <button id="aiMicBtn" class="mic-btn" style="flex:1;margin-top:0;" onclick="startSpeechToText('aiUserInput', 'aiMicBtn')">🎤 Bol kar likhein</button>
+          </div>
+
+          <div id="aiOutputBox" class="ai-response-box">
+            <div class="ai-tag">AI BUDDY</div>
+            <div id="aiOutputText">
+              नमस्ते! मैं हूँ आपका मज़ाकिया AI इंग्लिश दोस्त। कोई इंग्लिश लाइन लिखें, गलती पूछें, या <b>"चुटकुला सुनाओ"</b> बटन दबाएं! 😄
+            </div>
+            <div class="voice-row-actions">
+              <button class="audio-btn" onclick="speakAiOutput()">🔊 AI की आवाज़ सुनें</button>
+              <button class="audio-btn" onclick="stopSpeaking()">⏹ Stop</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: SAVED VOCABULARY -->
+      <section id="tab-vocab" class="hidden">
+        <div class="card">
+          <h2>📖 My Saved Words</h2>
+          <p class="small">लेसन से सेव किए गए शब्द यहाँ दिखते हैं।</p>
+          <div id="savedWordsList"></div>
+        </div>
+      </section>
+
+      <!-- TAB 4: PROFILE & SETTINGS -->
+      <section id="tab-profile" class="hidden">
+        <div class="card">
+          <h2>👤 Your Progress & Account</h2>
+          <p id="userInfo" class="small"></p>
+          <div class="notes-box" id="statsSummaryBox"></div>
+          <button class="btn-full secondary-btn" onclick="logout()">🚪 Logout / Switch Account</button>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <nav id="bottomNav" class="bottom-nav hidden">
+    <button class="nav-btn active" data-tab="lessons" onclick="switchTab('lessons')">
+      <span class="icon">📚</span>
+      <span>Lessons</span>
+    </button>
+    <button class="nav-btn" data-tab="ai" onclick="switchTab('ai')">
+      <span class="icon">😂</span>
+      <span>AI Fun</span>
+    </button>
+    <button class="nav-btn" data-tab="vocab" onclick="switchTab('vocab')">
+      <span class="icon">📖</span>
+      <span>Words</span>
+    </button>
+    <button class="nav-btn" data-tab="profile" onclick="switchTab('profile')">
+      <span class="icon">👤</span>
+      <span>Profile</span>
+    </button>
+  </nav>
+</div>
+
+<script>
+const SUPABASE_URL = "https://YOUR-PROJECT.supabase.co";
+const SUPABASE_ANON_KEY = "YOUR-ANON-KEY";
+let sb = null;
+try {
+  if (window.supabase && SUPABASE_URL.startsWith("https://") && !SUPABASE_URL.includes("YOUR-PROJECT")) {
+    sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  }
+} catch (e) {}
+
+const LESSONS = [
+  { id: 1, title: "Greetings & Introductions", desc: "Everyday hellos, int
