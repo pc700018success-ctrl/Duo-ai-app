@@ -1,0 +1,1078 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#131322">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Duo AI">
+<title>Duo AI — English & Funny AI Coach</title>
+<style>
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    margin: 0;
+    background: #0a0a12;
+    color: #fff;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    padding-bottom: 96px;
+    user-select: none;
+  }
+  input, textarea, select {
+    user-select: text;
+  }
+  .app-shell {
+    max-width: 520px;
+    margin: 0 auto;
+    min-height: 100vh;
+    background: #131322;
+    box-shadow: 0 0 40px rgba(0,0,0,0.65);
+    position: relative;
+  }
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgba(24, 24, 42, 0.96);
+    backdrop-filter: blur(12px);
+    padding: 13px 14px;
+    border-bottom: 1px solid #262640;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+  }
+  header h1 {
+    color: #c4b5fd;
+    font-size: 17px;
+    margin: 0;
+    white-space: nowrap;
+  }
+  .stats-row {
+    display: flex;
+    gap: 5px;
+    align-items: center;
+  }
+  .badge {
+    background: #272744;
+    color: #c4b5fd;
+    padding: 4px 8px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: bold;
+    white-space: nowrap;
+  }
+  .badge-xp {
+    background: rgba(250, 204, 21, 0.15);
+    color: #fde047;
+  }
+  .badge-streak {
+    background: rgba(251, 146, 60, 0.18);
+    color: #fdba74;
+  }
+  .badge-hearts {
+    background: rgba(244, 63, 94, 0.18);
+    color: #fda4af;
+  }
+  .voice-toggle-btn {
+    background: #272744;
+    color: #38bdf8;
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    padding: 4px 8px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: bold;
+  }
+  .voice-toggle-btn.muted {
+    color: #94a3b8;
+    border-color: #38385c;
+  }
+  main {
+    padding: 15px;
+  }
+  .card {
+    background: linear-gradient(160deg, #1e1e34 0%, #171728 100%);
+    padding: 18px;
+    border-radius: 18px;
+    margin-bottom: 16px;
+    border: 1px solid #2c2c4a;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+  }
+  .hero-banner {
+    background: linear-gradient(135deg, rgba(139, 92, 246, 0.28), rgba(236, 72, 153, 0.16), rgba(56, 189, 248, 0.12));
+    border: 1px solid rgba(167, 139, 250, 0.35);
+    border-radius: 16px;
+    padding: 14px;
+    margin-bottom: 14px;
+  }
+  .master-banner {
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(56, 189, 248, 0.16), rgba(139, 92, 246, 0.18));
+    border: 1px solid rgba(52, 211, 153, 0.4);
+    border-radius: 16px;
+    padding: 15px;
+    margin-bottom: 14px;
+  }
+  .ai-coach-card {
+    background: linear-gradient(150deg, rgba(244, 63, 94, 0.14), rgba(139, 92, 246, 0.2), rgba(56, 189, 248, 0.12));
+    border: 1px solid rgba(244, 114, 182, 0.4);
+    border-radius: 18px;
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+  h2 {
+    margin-top: 0;
+    font-size: 18px;
+  }
+  h3 {
+    margin: 14px 0 8px 0;
+    font-size: 15px;
+    color: #ddd6fe;
+  }
+  input, textarea, select {
+    width: 100%;
+    padding: 12px 13px;
+    margin: 8px 0;
+    background: #11111d;
+    color: white;
+    border: 1px solid #38385c;
+    border-radius: 12px;
+    font-size: 14.5px;
+  }
+  input:focus, textarea:focus, select:focus {
+    outline: none;
+    border-color: #8b5cf6;
+  }
+  button {
+    background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+    color: white;
+    border: 0;
+    border-radius: 12px;
+    padding: 11px 15px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.1s, opacity 0.2s;
+  }
+  button:active {
+    transform: scale(0.97);
+  }
+  .btn-full {
+    width: 100%;
+    margin-top: 8px;
+  }
+  .secondary-btn {
+    background: #2d2d4a;
+    color: #e2e8f0;
+  }
+  .master-btn {
+    background: linear-gradient(135deg, #0ea5e9, #8b5cf6);
+    color: #fff;
+  }
+  .joke-btn {
+    background: linear-gradient(135deg, #ec4899, #8b5cf6);
+    color: #fff;
+  }
+  .filter-bar {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .filter-btn {
+    flex: 1;
+    padding: 8px;
+    font-size: 12px;
+    background: #161626;
+    color: #a1a1bd;
+    border: 1px solid #2c2c4a;
+  }
+  .filter-btn.active {
+    background: #2d2654;
+    color: #c4b5fd;
+    border-color: #8b5cf6;
+  }
+  .audio-btn {
+    background: #272744;
+    color: #a78bfa;
+    padding: 8px 11px;
+    font-size: 12px;
+    border-radius: 10px;
+    flex-shrink: 0;
+    border: 1px solid rgba(167, 139, 250, 0.25);
+  }
+  .save-word-btn {
+    background: #1a2838;
+    color: #38bdf8;
+    padding: 8px 10px;
+    font-size: 12px;
+    border-radius: 10px;
+    flex-shrink: 0;
+    border: 1px solid rgba(56, 189, 248, 0.3);
+  }
+  .save-word-btn.saved {
+    background: rgba(16, 185, 129, 0.18);
+    color: #34d399;
+    border-color: rgba(52, 211, 153, 0.4);
+  }
+  .mic-btn {
+    background: #172554;
+    border: 1px solid #3b82f6;
+    color: #93c5fd;
+  }
+  .mic-btn.listening {
+    background: #7f1d1d;
+    border-color: #ef4444;
+    color: #fca5a5;
+  }
+  .small {
+    color: #a1a1bd;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .hidden {
+    display: none !important;
+  }
+  .progress-track {
+    width: 100%;
+    height: 10px;
+    background: #11111d;
+    border-radius: 10px;
+    overflow: hidden;
+    margin: 10px 0 12px 0;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #8b5cf6, #ec4899, #38bdf8);
+    width: 0%;
+    transition: width 0.35s ease;
+  }
+  .path-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 8px;
+  }
+  .lesson-item {
+    background: #161626;
+    border: 1px solid #282842;
+    border-radius: 16px;
+    padding: 13px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+  }
+  .lesson-item.is-done {
+    border-color: rgba(52, 211, 153, 0.35);
+  }
+  .lesson-node-badge {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+    color: #fff;
+    font-weight: 800;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .lesson-item.is-done .lesson-node-badge {
+    background: linear-gradient(135deg, #059669, #10b981);
+  }
+  .lesson-info {
+    flex: 1;
+    min-width: 0;
+  }
+  .lesson-info h3 {
+    margin: 0 0 3px 0;
+    font-size: 15px;
+    color: #f3f4f6;
+  }
+  .status-pill {
+    font-size: 11px;
+    padding: 5px 9px;
+    border-radius: 8px;
+    white-space: nowrap;
+    font-weight: bold;
+  }
+  .status-done {
+    background: rgba(16, 185, 129, 0.15);
+    color: #34d399;
+  }
+  .status-open {
+    background: rgba(139, 92, 246, 0.2);
+    color: #c4b5fd;
+  }
+  .notes-box {
+    background: #151526;
+    border-left: 4px solid #8b5cf6;
+    padding: 13px 14px;
+    border-radius: 10px;
+    margin: 12px 0 16px 0;
+    font-size: 14px;
+    line-height: 1.65;
+    color: #e2e8f0;
+  }
+  .dialogue-box {
+    background: #141829;
+    border: 1px solid #263052;
+    padding: 13px 14px;
+    border-radius: 12px;
+    margin: 14px 0;
+    font-size: 13.5px;
+    line-height: 1.7;
+    color: #cbd5e1;
+  }
+  .phrase-row {
+    background: #131322;
+    padding: 12px;
+    border-radius: 12px;
+    margin-bottom: 9px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    border: 1px solid #25253e;
+  }
+  .phrase-actions {
+    display: flex;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .phrase-en {
+    font-weight: bold;
+    color: #fff;
+    font-size: 14.5px;
+  }
+  .phrase-hi {
+    color: #a1a1bd;
+    font-size: 12.5px;
+    margin-top: 3px;
+  }
+  .practice-box {
+    background: #161628;
+    border: 1px dashed #4c4c7a;
+    padding: 14px;
+    border-radius: 12px;
+    margin: 14px 0;
+  }
+  .answer {
+    display: block;
+    width: 100%;
+    text-align: left;
+    margin-bottom: 8px;
+    background: #25253e;
+  }
+  .feedback-banner {
+    margin-top: 10px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: bold;
+    display: none;
+  }
+  .feedback-banner.ok {
+    display: block;
+    background: rgba(16, 185, 129, 0.16);
+    border: 1px solid rgba(52, 211, 153, 0.45);
+    color: #34d399;
+  }
+  .feedback-banner.err {
+    display: block;
+    background: rgba(239, 68, 68, 0.16);
+    border: 1px solid rgba(248, 113, 113, 0.45);
+    color: #fca5a5;
+  }
+  .ai-pill-row {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin: 8px 0 10px 0;
+  }
+  .ai-chip-btn {
+    background: #1a1a30;
+    color: #ddd6fe;
+    border: 1px solid rgba(167, 139, 250, 0.35);
+    padding: 6px 10px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 600;
+  }
+  .ai-response-box {
+    background: #121222;
+    border: 1px solid #313154;
+    border-radius: 14px;
+    padding: 13px;
+    margin-top: 12px;
+    font-size: 13.5px;
+    line-height: 1.65;
+    color: #e2e8f0;
+  }
+  .ai-tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 3px 8px;
+    border-radius: 8px;
+    margin-bottom: 6px;
+    background: rgba(244, 114, 182, 0.18);
+    color: #f9a8d4;
+  }
+  .saved-word-item {
+    background: #131322;
+    border: 1px solid #282844;
+    border-radius: 12px;
+    padding: 11px 12px;
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .del-btn {
+    background: rgba(239, 68, 68, 0.16);
+    color: #fca5a5;
+    border: 1px solid rgba(248, 113, 113, 0.35);
+    padding: 6px 9px;
+    font-size: 11.5px;
+    border-radius: 8px;
+  }
+  .voice-row-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+  }
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 520px;
+    background: rgba(22, 22, 38, 0.98);
+    backdrop-filter: blur(12px);
+    border-top: 1px solid #2a2a46;
+    display: flex;
+    justify-content: space-around;
+    padding: 8px 0 12px 0;
+    z-index: 100;
+  }
+  .nav-btn {
+    background: none;
+    color: #8e8ea8;
+    padding: 4px 6px;
+    font-size: 10.5px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    border-radius: 8px;
+  }
+  .nav-btn span.icon {
+    font-size: 18px;
+  }
+  .nav-btn.active {
+    color: #c4b5fd;
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <header>
+    <h1>🦉 Duo AI</h1>
+    <div class="stats-row">
+      <button id="voiceToggleBtn" class="voice-toggle-btn" onclick="toggleVoice()">🔊</button>
+      <span id="streakBadge" class="badge badge-streak">🔥 1d</span>
+      <span id="heartsBadge" class="badge badge-hearts">❤️ 5</span>
+      <span id="xpBadge" class="badge badge-xp">⚡ 0</span>
+      <span id="headerBadge" class="badge">0/18</span>
+    </div>
+  </header>
+
+  <main>
+    <div id="appScreens">
+      <!-- TAB 1: 18 LESSONS -->
+      <section id="tab-lessons">
+        <div id="lessonsListView">
+          <div class="card">
+            <div class="hero-banner">
+              <h2 style="margin-bottom:4px;">🗺️ English Learning Path (18 Lessons)</h2>
+              <p id="progressText" class="small" style="margin:0;">0 of 18 lessons completed (0%)</p>
+              <div class="progress-track">
+                <div id="progressBar" class="progress-fill"></div>
+              </div>
+              <div class="voice-row-actions">
+                <button class="audio-btn" onclick="speakText('Welcome to Duo AI! Tap any lesson to learn English and have fun with jokes.')">🔊 Voice Intro</button>
+                <button class="audio-btn" onclick="stopSpeaking()">⏹ Stop</button>
+                <button class="audio-btn" onclick="refillHearts()">❤️ Refill Hearts</button>
+              </div>
+            </div>
+
+            <div class="master-banner">
+              <div style="font-size:12px;font-weight:800;color:#34d399;">⚡ QUICK REVISION & SAVED WORDS</div>
+              <div class="small" style="color:#e2e8f0;margin-top:3px;">
+                पूरे किए गए लेसन (Completed) पर टैप करके आप उन्हें कभी भी रिव्यू कर सकते हैं।
+              </div>
+              <div class="voice-row-actions">
+                <button class="master-btn" onclick="startQuickJokeQuiz()">😂 Funny English Quiz (+15 XP)</button>
+                <button class="secondary-btn" onclick="switchTab('vocab')">📖 Saved Words (<span id="savedWordsCount">0</span>)</button>
+              </div>
+              <div id="quickQuizBox" class="practice-box hidden">
+                <div id="quickQuizPrompt" style="font-weight:700;margin-bottom:8px;"></div>
+                <div id="quickQuizOptions"></div>
+                <div id="quickQuizFeedback" class="feedback-banner"></div>
+              </div>
+            </div>
+
+            <input id="lessonSearch" type="text" placeholder="🔍 Search lesson (e.g., Tense, Interview, Slang)..." oninput="renderLessonsList()">
+
+            <div class="filter-bar">
+              <button id="filterAll" class="filter-btn active" onclick="setLessonFilter('all', this)">All (18)</button>
+              <button id="filterPending" class="filter-btn" onclick="setLessonFilter('pending', this)">Pending</button>
+              <button id="filterDone" class="filter-btn" onclick="setLessonFilter('done', this)">Completed</button>
+            </div>
+
+            <div id="lessonsContainer" class="path-wrap"></div>
+          </div>
+        </div>
+
+        <!-- LESSON READER -->
+        <div id="lessonReaderView" class="card hidden">
+          <button class="secondary-btn" onclick="closeLesson()" style="margin-bottom:12px;">← Back to Lessons</button>
+          <div id="reviewModeBanner" class="feedback-banner ok hidden" style="margin-bottom:10px;">
+            🔁 Review Mode: आप इस लेसन को दोबारा दोहरा रहे हैं!
+          </div>
+          <h2 id="viewerTitle" style="color:#c4b5fd;margin-bottom:4px;"></h2>
+          <p id="viewerDesc" class="small" style="margin-top:0;"></p>
+          <div class="notes-box" id="viewerNotes"></div>
+          <div class="dialogue-box" id="viewerDialogue"></div>
+          <h3>🗣️ Key Phrases & Examples</h3>
+          <div id="viewerPhrases"></div>
+
+          <div class="practice-box">
+            <h3 style="margin-top:0;">🧠 Quick Practice Check</h3>
+            <p id="quizQuestion" style="font-weight:600;margin-bottom:10px;"></p>
+            <div id="quizOptions"></div>
+            <div id="quizFeedback" class="feedback-banner"></div>
+          </div>
+
+          <button id="completeBtn" class="btn-full" onclick="completeLesson()">✅ Complete Lesson & Earn +25 XP</button>
+        </div>
+      </section>
+
+      <!-- TAB 2: FUNNY AI BUDDY & ENGLISH COACH -->
+      <section id="tab-ai" class="hidden">
+        <div class="ai-coach-card">
+          <h2 style="margin-bottom:4px;">😂 AI Masti & English Coach</h2>
+          <p class="small" style="margin:0;color:#e2e8f0;">
+            यह AI दोस्त हंसी-मज़ाक और चुटकुले सुनाता है, साथ ही आपकी इंग्लिश सुधारता और नए शब्द सिखाता है।
+          </p>
+
+          <div class="ai-pill-row">
+            <button class="ai-chip-btn" onclick="tellFunnyJoke()">😂 चुटकुला सुनाओ (Joke)</button>
+            <button class="ai-chip-btn" onclick="setAiPrompt('Tell me a funny English pun and explain its meaning in Hindi.')">🤣 English Pun</button>
+            <button class="ai-chip-btn" onclick="setAiPrompt('Give me 3 daily English sentences with Hindi meaning and a funny tip.')">💬 Daily English</button>
+          </div>
+
+          <textarea id="aiUserInput" rows="3" placeholder="यहाँ इंग्लिश में कोई वाक्य लिखें (AI गलती सुधारेगा और मज़ाक भी करेगा) या चुटकुला माँगें..."></textarea>
+
+          <div class="voice-row-actions">
+            <button class="joke-btn" style="flex:1;" onclick="askFunnyAi()">✨ Chat & Learn (+10 XP)</button>
+            <button id="aiMicBtn" class="mic-btn" style="flex:1;" onclick="startSpeechToText('aiUserInput', 'aiMicBtn')">🎤 Bol kar likhein</button>
+          </div>
+
+          <div id="aiOutputBox" class="ai-response-box">
+            <div class="ai-tag">AI BUDDY</div>
+            <div id="aiOutputText">
+              नमस्ते! मैं हूँ आपका मज़ाकिया AI इंग्लिश दोस्त। कोई इंग्लिश लाइन लिखें, गलती पूछें, या <b>"चुटकुला सुनाओ"</b> बटन दबाएं! 😄
+            </div>
+            <div class="voice-row-actions">
+              <button class="audio-btn" onclick="speakAiOutput()">🔊 AI की आवाज़ सुनें</button>
+              <button class="audio-btn" onclick="stopSpeaking()">⏹ Stop</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: SAVED VOCABULARY -->
+      <section id="tab-vocab" class="hidden">
+        <div class="card">
+          <h2>📖 My Saved Words</h2>
+          <p class="small">लेसन से सेव किए गए शब्द यहाँ दिखते हैं।</p>
+          <div id="savedWordsList"></div>
+        </div>
+      </section>
+
+      <!-- TAB 4: PROFILE & PROGRESS -->
+      <section id="tab-profile" class="hidden">
+        <div class="card">
+          <h2>👤 Your Progress</h2>
+          <div class="notes-box" id="statsSummaryBox"></div>
+          <button class="btn-full secondary-btn" onclick="resetProgress()">🔄 Reset Local Progress</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <nav id="bottomNav" class="bottom-nav">
+    <button class="nav-btn active" data-tab="lessons" onclick="switchTab('lessons')">
+      <span class="icon">📚</span>
+      <span>Lessons</span>
+    </button>
+    <button class="nav-btn" data-tab="ai" onclick="switchTab('ai')">
+      <span class="icon">😂</span>
+      <span>AI Fun</span>
+    </button>
+    <button class="nav-btn" data-tab="vocab" onclick="switchTab('vocab')">
+      <span class="icon">📖</span>
+      <span>Words</span>
+    </button>
+    <button class="nav-btn" data-tab="profile" onclick="switchTab('profile')">
+      <span class="icon">👤</span>
+      <span>Profile</span>
+    </button>
+  </nav>
+</div>
+
+<script>
+const LESSONS = [
+  { id: 1, title: "Greetings & Introductions", desc: "Everyday hellos, introductions, and polite manners.", notes: "Use <b>Hello / Hi</b> for most situations and <b>Good morning/afternoon/evening</b> by time of day.", dialogue: "<b>Aarav:</b> Hi! I'm Aarav. Nice to meet you.<br><b>Maya:</b> Hello Aarav! I'm Maya. How are you?", phrases: [{ en: "Nice to meet you.", hi: "आपसे मिलकर अच्छा लगा।" }, { en: "How are you doing?", hi: "आप कैसे हैं?" }], quiz: { q: "Best way to greet someone in the morning?", options: ["Good morning!", "Good night!", "See you later!"], answer: 0 } },
+  { id: 2, title: "Daily Routine & Habits", desc: "Talk about what you do every morning, afternoon, and night.", notes: "Use <b>Present Simple</b> for habits: <i>I wake up at 6 AM. She drinks tea.</i>", dialogue: "<b>Rohan:</b> What time do you wake up?<br><b>Neha:</b> I wake up at 6:30 and go for a walk.", phrases: [{ en: "I wake up early.", hi: "मैं जल्दी उठता/उठती हूँ।" }, { en: "Every single day", hi: "हर एक दिन" }], quiz: { q: "Which sentence shows a daily habit?", options: ["I read every night.", "I am reading now.", "I will read tomorrow."], answer: 0 } },
+  { id: 3, title: "Present Continuous Action", desc: "Describe actions happening right now at this moment.", notes: "Formula: <b>am / is / are + verb(-ing)</b>.", dialogue: "<b>Kabir:</b> What are you doing?<br><b>Diya:</b> I am practicing English with my AI buddy.", phrases: [{ en: "I am learning English.", hi: "मैं इंग्लिश सीख रहा/रही हूँ।" }, { en: "He is working right now.", hi: "वह अभी काम कर रहा है।" }], quiz: { q: "Complete: They ___ playing cricket.", options: ["are", "is", "am"], answer: 0 } },
+  { id: 4, title: "Past Tense Stories", desc: "Share what happened yesterday or earlier this week.", notes: "Use past forms like <b>went, saw, played, learned</b> for finished past events.", dialogue: "<b>Sam:</b> Where did you go yesterday?<br><b>Tara:</b> I visited the library and watched a movie.", phrases: [{ en: "Yesterday was fun.", hi: "कल मज़ेदार रहा।" }, { en: "I learned two new words.", hi: "मैंने दो नए शब्द सीखे।" }], quiz: { q: "Past tense of 'go' is:", options: ["went", "goed", "going"], answer: 0 } },
+  { id: 5, title: "Future Plans & Intentions", desc: "Talk about goals, weekend plans, and predictions.", notes: "Use <b>going to</b> for planned actions and <b>will</b> for instant decisions or promises.", dialogue: "<b>Aman:</b> What are your plans for Sunday?<br><b>Riya:</b> I am going to revise all my lessons.", phrases: [{ en: "I will do my best.", hi: "मैं पूरी कोशिश करूँगा/करूँगी।" }, { en: "We are going to win.", hi: "हम जीतने वाले हैं।" }], quiz: { q: "Which expresses a future plan?", options: ["I am going to travel tomorrow.", "I traveled yesterday.", "I am eating now."], answer: 0 } },
+  { id: 6, title: "Asking Questions Naturally", desc: "Form clear questions with What, Where, When, Why, and How.", notes: "Put helping verbs or question words first: <b>Where do you live?</b>", dialogue: "<b>Zoya:</b> How do you remember new words?<br><b>Dev:</b> I speak them out loud every day.", phrases: [{ en: "What does this mean?", hi: "इसका क्या मतलब है?" }, { en: "How can I help you?", hi: "मैं आपकी क्या मदद कर सकता हूँ?" }], quiz: { q: "Choose the correct question:", options: ["Where do you live?", "Where you live?", "Where living you?"], answer: 0 } },
+  { id: 7, title: "Shopping & Prices", desc: "Ask prices, bargain politely, and buy items.", notes: "Helpful phrases: <b>How much is this?</b> and <b>Can you give me a discount?</b>", dialogue: "<b>Customer:</b> How much is this jacket?<br><b>Shopkeeper:</b> It is 900 rupees.", phrases: [{ en: "How much does this cost?", hi: "इसकी कीमत कितनी है?" }, { en: "I'll take this one.", hi: "मैं यह वाला लूँगा/लूँगी।" }], quiz: { q: "To ask the price, you say:", options: ["How much is this?", "Where is my bag?", "Who are you?"], answer: 0 } },
+  { id: 8, title: "Food & Ordering", desc: "Order meals, express taste, and talk at a cafe.", notes: "Polite ordering: <b>I would like...</b> or <b>Could I have...</b>", dialogue: "<b>Waiter:</b> Ready to order?<br><b>Ananya:</b> I would like masala dosa and cold coffee.", phrases: [{ en: "It tastes delicious!", hi: "यह बहुत स्वादिष्ट है!" }, { en: "Not too spicy, please.", hi: "ज़्यादा तीखा नहीं, कृपया।" }], quiz: { q: "Polite way to order food:", options: ["I would like a cup of tea.", "Give me tea fast.", "Tea is good."], answer: 0 } },
+  { id: 9, title: "Travel & Directions", desc: "Find stations, ask for directions, and travel smoothly.", notes: "Key direction words: <b>turn left, turn right, straight ahead, near</b>.", dialogue: "<b>Leo:</b> Excuse me, is the metro station near here?<br><b>Local:</b> Yes, go straight and turn left.", phrases: [{ en: "Go straight ahead.", hi: "सीधे आगे जाइए।" }, { en: "Where is the bus stop?", hi: "बस स्टॉप कहाँ है?" }], quiz: { q: "Opposite of 'turn left' is:", options: ["turn right", "go back", "stop here"], answer: 0 } },
+  { id: 10, title: "Feelings & Emotions", desc: "Express excitement, tiredness, confidence, and humor.", notes: "Instead of just saying 'good', try <b>excited, relieved, thrilled, exhausted</b>.", dialogue: "<b>Meera:</b> You look happy today!<br><b>Arjun:</b> Yes! I kept my streak alive.", phrases: [{ en: "I feel confident today.", hi: "आज मैं आत्मविश्वासी महसूस कर रहा हूँ।" }, { en: "That made me laugh!", hi: "इससे मुझे हँसी आ गई!" }], quiz: { q: "'Exhausted' means:", options: ["Very tired", "Very angry", "Very hungry"], answer: 0 } },
+  { id: 11, title: "At Work & Office", desc: "Communicate clearly in meetings, emails, and team chats.", notes: "Use clear updates: <b>I'm working on it</b> and <b>Let's sync up later</b>.", dialogue: "<b>Manager:</b> How is the report going?<br><b>Karan:</b> Almost done, I'll share it by 4 PM.", phrases: [{ en: "Let's discuss this together.", hi: "आइए इस पर साथ चर्चा करें।" }, { en: "Thanks for the update.", hi: "अपडेट के लिए धन्यवाद।" }], quiz: { q: "Professional way to say you'll send something soon:", options: ["I'll share it shortly.", "Wait forever.", "Idk."], answer: 0 } },
+  { id: 12, title: "Job Interview Basics", desc: "Introduce your strengths, experience, and goals confidently.", notes: "Keep answers structured: <b>Strength → Example → Value</b>.", dialogue: "<b>Interviewer:</b> Tell me about yourself.<br><b>Pooja:</b> I'm a quick learner with strong problem-solving skills.", phrases: [{ en: "I enjoy solving problems.", hi: "मुझे समस्याएँ सुलझाना अच्छा लगता है।" }, { en: "I am eager to learn.", hi: "मैं सीखने के लिए उत्सुक हूँ।" }], quiz: { q: "Strong interview phrase:", options: ["I'm a quick learner.", "I don't like working.", "Ask Google."], answer: 0 } },
+  { id: 13, title: "Polite Requests & Advice", desc: "Give helpful advice and make polite requests.", notes: "Use <b>Could you please...?</b> for requests and <b>You should...</b> for advice.", dialogue: "<b>Sonia:</b> Any tip for speaking fluent English?<br><b>Kabir:</b> You should practice a little every day.", phrases: [{ en: "Could you help me out?", hi: "क्या आप मेरी मदद कर सकते हैं?" }, { en: "You should try this.", hi: "आपको यह आज़माना चाहिए।" }], quiz: { q: "Which gives friendly advice?", options: ["You should practice daily.", "Do it or else.", "Where is it?"], answer: 0 } },
+  { id: 14, title: "Opinions & Agreement", desc: "Agree, disagree politely, and share your point of view.", notes: "Phrases: <b>I think..., I agree with you, That's a fair point</b>.", dialogue: "<b>Nikhil:</b> Fun learning helps us remember better.<br><b>Alia:</b> I totally agree! Jokes make it memorable.", phrases: [{ en: "I agree with you.", hi: "मैं आपसे सहमत हूँ।" }, { en: "In my opinion...", hi: "मेरी राय में..." }], quiz: { q: "Phrase used to express agreement:", options: ["I completely agree.", "I disagree totally.", "What is the time?"], answer: 0 } },
+  { id: 15, title: "Phone & Video Calls", desc: "Speak clearly on calls, check audio, and wrap up politely.", notes: "Useful lines: <b>Can you hear me clearly?</b> and <b>My connection is weak</b>.", dialogue: "<b>Rohan:</b> Hi, can you hear me clearly?<br><b>Maya:</b> Loud and clear! Let's start.", phrases: [{ en: "Can you hear me now?", hi: "क्या आप मुझे अब सुन पा रहे हैं?" }, { en: "I'll call you back soon.", hi: "मैं आपको जल्द ही वापस कॉल करूँगा।" }], quiz: { q: "If network drops on a call, you say:", options: ["My connection is breaking up.", "I ate an apple.", "Good morning."], answer: 0 } },
+  { id: 16, title: "Health & Wellness", desc: "Talk about rest, hydration, sleep, and feeling better.", notes: "Key phrases: <b>Get some rest, stay hydrated, take a break</b>.", dialogue: "<b>Doctor:</b> Make sure you get enough sleep.<br><b>Aarav:</b> Thank you, I will rest well tonight.", phrases: [{ en: "Take a short break.", hi: "थोड़ा ब्रेक लें।" }, { en: "I'm feeling much better.", hi: "मैं अब काफी बेहतर महसूस कर रहा हूँ।" }], quiz: { q: "'Stay hydrated' means:", options: ["Drink enough water", "Run a marathon", "Sleep standing up"], answer: 0 } },
+  { id: 17, title: "Everyday Idioms & Fun Phrases", desc: "Sound natural with common idioms and playful expressions.", notes: "<b>Piece of cake</b> = very easy. <b>Break a leg</b> = good luck!", dialogue: "<b>Simran:</b> Ready for the test?<br><b>Varun:</b> Piece of cake! Break a leg to you too.", phrases: [{ en: "It's a piece of cake.", hi: "यह बेहद आसान है।" }, { en: "Break a leg!", hi: "ऑल द बेस्ट! (शुभकामनाएँ)" }], quiz: { q: "'Piece of cake' means:", options: ["Very easy", "A sweet dessert", "Very heavy"], answer: 0 } },
+  { id: 18, title: "Confident Conversations", desc: "Keep a chat flowing naturally from start to finish.", notes: "Ask follow-up questions like <b>What about you?</b> and <b>Tell me more!</b>", dialogue: "<b>Teacher:</b> You've completed all 18 lessons!<br><b>Student:</b> Thank you! Now I speak with confidence.", phrases: [{ en: "Tell me more about that.", hi: "मुझे उसके बारे में और बताइए।" }, { en: "What about you?", hi: "और आपके बारे में क्या?" }], quiz: { q: "How do you keep a conversation going?", options: ["Ask a follow-up question like 'What about you?'", "Say nothing and stare", "End the chat immediately"], answer: 0 } }
+];
+
+const JOKES = [
+  { en: "Why did the English book look so sad? Because it had too many problems!", hi: "अंग्रेज़ी की किताब इतनी उदास क्यों दिख रही थी? क्योंकि उसमें बहुत सारी 'प्रॉब्लम्स' (समस्याएँ) थीं! 😄 — Tip: 'Problem' का मतलब समस्या भी होता है और गणित/सवाल भी।" },
+  { en: "Teacher: 'If you have 5 chocolates and I ask for 2, what do you have left?' Student: '5 chocolates and a fight!'", hi: "टीचर: 'तुम्हारे पास 5 चॉकलेट हैं और मैं 2 माँगूँ तो क्या बचेगा?' स्टूडेंट: '5 चॉकलेट और एक लड़ाई!' 😂 — Tip: 'Left' का यहाँ मतलब 'बचा हुआ' है।" },
+  { en: "Why don't scientists trust atoms? Because they make up everything!", hi: "वैज्ञानिक एटम्स (परमाणुओं) पर भरोसा क्यों नहीं करते? क्योंकि वे 'हर चीज़ बनाते हैं' और 'झूठ भी गढ़ते हैं' (make up)! 😉" },
+  { en: "I told my AI buddy a joke, and it replied: '404 Humor Not Found!' Then it laughed.", hi: "मैंने अपने AI दोस्त को एक चुटकुला सुनाया, तो उसने कहा: '404 मज़ाक नहीं मिला!' और फिर खुद ही हँसने लगा! 🤖😂" }
+];
+
+const QUICK_QUIZZES = [
+  { q: "Joke Check: 'Piece of cake' का असली मज़ाकिया मतलब क्या है?", options: ["बहुत आसान काम", "केक का एक टुकड़ा", "बहुत कठिन काम"], answer: 0 },
+  { q: "English Tip: 'I am learning English' किस टेंस में है?", options: ["Present Continuous", "Simple Past", "Future"], answer: 0 },
+  { q: "Polite phrase: किसी से मदद माँगने के लिए क्या कहेंगे?", options: ["Could you help me please?", "Do it now!", "No idea."], answer: 0 }
+];
+
+let completedIds = new Set();
+let activeLessonId = null;
+let activeFilter = "all";
+let xp = 0;
+let streak = 1;
+let hearts = 5;
+let savedWords = [];
+let voiceEnabled = true;
+let currentQuizAnswer = null;
+let lastAiText = "";
+
+function speakText(text) {
+  if (!voiceEnabled || !("speechSynthesis" in window)) return;
+  try {
+    window.speechSynthesis.cancel();
+    const clean = String(text || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+    if (!clean) return;
+    const utter = new SpeechSynthesisUtterance(clean);
+    utter.lang = /[ऀ-ॿ]/.test(clean) ? "hi-IN" : "en-US";
+    utter.rate = 0.96;
+    window.speechSynthesis.speak(utter);
+  } catch (e) {}
+}
+
+function stopSpeaking() {
+  if ("speechSynthesis" in window) {
+    try { window.speechSynthesis.cancel(); } catch (e) {}
+  }
+}
+
+function toggleVoice() {
+  voiceEnabled = !voiceEnabled;
+  const btn = document.getElementById("voiceToggleBtn");
+  btn.textContent = voiceEnabled ? "🔊" : "🔇";
+  btn.classList.toggle("muted", !voiceEnabled);
+  if (!voiceEnabled) stopSpeaking();
+}
+
+function startSpeechToText(inputId, btnId) {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) {
+    alert("इस ब्राउज़र में Speech-to-Text उपलब्ध नहीं है। Chrome या Android ब्राउज़र आज़माएँ।");
+    return;
+  }
+  const btn = document.getElementById(btnId);
+  const rec = new SR();
+  rec.lang = "en-US";
+  rec.interimResults = false;
+  btn.classList.add("listening");
+  btn.textContent = "🎙️ Sun raha hoon...";
+  rec.onresult = (ev) => {
+    const spoken = ev.results[0][0].transcript;
+    const el = document.getElementById(inputId);
+    el.value = (el.value ? el.value + " " : "") + spoken;
+  };
+  rec.onerror = () => {
+    btn.classList.remove("listening");
+    btn.textContent = "🎤 Bol kar likhein";
+  };
+  rec.onend = () => {
+    btn.classList.remove("listening");
+    btn.textContent = "🎤 Bol kar likhein";
+  };
+  rec.start();
+}
+
+function saveProgress() {
+  try {
+    localStorage.setItem("duo_done_v1", JSON.stringify([...completedIds]));
+    localStorage.setItem("duo_stats_v1", JSON.stringify({ xp, streak, hearts }));
+    localStorage.setItem("duo_words_v1", JSON.stringify(savedWords));
+  } catch (e) {}
+}
+
+function loadProgress() {
+  try {
+    const d = JSON.parse(localStorage.getItem("duo_done_v1") || "[]");
+    const st = JSON.parse(localStorage.getItem("duo_stats_v1") || "{}");
+    const w = JSON.parse(localStorage.getItem("duo_words_v1") || "[]");
+    completedIds = new Set(Array.isArray(d) ? d : []);
+    xp = Number(st.xp || 0);
+    streak = Number(st.streak || 1);
+    hearts = st.hearts !== undefined ? Number(st.hearts) : 5;
+    savedWords = Array.isArray(w) ? w : [];
+  } catch (e) {
+    completedIds = new Set();
+    xp = 0;
+    streak = 1;
+    hearts = 5;
+    savedWords = [];
+  }
+}
+
+function resetProgress() {
+  completedIds = new Set();
+  xp = 0;
+  streak = 1;
+  hearts = 5;
+  savedWords = [];
+  saveProgress();
+  updateTopStats();
+  renderLessonsList();
+  renderSavedWords();
+  updateProfile();
+}
+
+function updateTopStats() {
+  const doneCount = completedIds.size;
+  const pct = Math.round((doneCount / LESSONS.length) * 100);
+  document.getElementById("headerBadge").textContent = `${doneCount}/${LESSONS.length}`;
+  document.getElementById("xpBadge").textContent = `⚡ ${xp}`;
+  document.getElementById("streakBadge").textContent = `🔥 ${streak}d`;
+  document.getElementById("heartsBadge").textContent = `❤️ ${hearts}`;
+  document.getElementById("progressText").textContent = `${doneCount} of ${LESSONS.length} lessons completed (${pct}%)`;
+  document.getElementById("progressBar").style.width = `${pct}%`;
+  document.getElementById("savedWordsCount").textContent = savedWords.length;
+}
+
+function refillHearts() {
+  hearts = 5;
+  saveProgress();
+  updateTopStats();
+  alert("❤️ Hearts refilled to 5! अब आप पूरे जोश के साथ सीख सकते हैं।");
+}
+
+function setLessonFilter(filter, btn) {
+  activeFilter = filter;
+  document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+  if (btn) btn.classList.add("active");
+  renderLessonsList();
+}
+
+function renderLessonsList() {
+  const q = (document.getElementById("lessonSearch").value || "").toLowerCase().trim();
+  const container = document.getElementById("lessonsContainer");
+  const filtered = LESSONS.filter(l => {
+    const isDone = completedIds.has(l.id);
+    if (activeFilter === "done" && !isDone) return false;
+    if (activeFilter === "pending" && isDone) return false;
+    if (q && !l.title.toLowerCase().includes(q) && !l.desc.toLowerCase().includes(q)) return false;
+    return true;
+  });
+
+  if (!filtered.length) {
+    container.innerHTML = `<div class="small" style="text-align:center;padding:16px;">कोई लेसन नहीं मिला।</div>`;
+    return;
+  }
+
+  container.innerHTML = filtered.map(l => {
+    const isDone = completedIds.has(l.id);
+    return `
+      <div class="lesson-item ${isDone ? "is-done" : ""}" onclick="openLesson(${l.id})">
+        <div class="lesson-node-badge">${isDone ? "✓" : l.id}</div>
+        <div class="lesson-info">
+          <h3>Lesson ${l.id}: ${l.title}</h3>
+          <div class="small">${l.desc}</div>
+        </div>
+        <span class="status-pill ${isDone ? "status-done" : "status-open"}">
+          ${isDone ? "🔁 Review" : "Start"}
+        </span>
+      </div>
+    `;
+  }).join("");
+}
+
+function openLesson(id) {
+  const l = LESSONS.find(item => item.id === id);
+  if (!l) return;
+  activeLessonId = id;
+  const isAlreadyDone = completedIds.has(id);
+
+  document.getElementById("lessonsListView").classList.add("hidden");
+  document.getElementById("lessonReaderView").classList.remove("hidden");
+  document.getElementById("reviewModeBanner").classList.toggle("hidden", !isAlreadyDone);
+  document.getElementById("viewerTitle").textContent = `Lesson ${l.id}: ${l.title}`;
+  document.getElementById("viewerDesc").textContent = l.desc;
+  document.getElementById("viewerNotes").innerHTML = l.notes;
+  document.getElementById("viewerDialogue").innerHTML = `<div style="font-size:11px;font-weight:800;color:#7dd3fc;margin-bottom:4px;">💬 MINI CONVERSATION</div>${l.dialogue}`;
+
+  document.getElementById("viewerPhrases").innerHTML = l.phrases.map((p, idx) => {
+    const isSaved = savedWords.some(w => w.en.toLowerCase() === p.en.toLowerCase());
+    return `
+      <div class="phrase-row">
+        <div>
+          <div class="phrase-en">${p.en}</div>
+          <div class="phrase-hi">${p.hi}</div>
+        </div>
+        <div class="phrase-actions">
+          <button class="audio-btn" onclick="speakText('${p.en.replace(/'/g, "\'")}')">🔊</button>
+          <button id="saveBtn_${id}_${idx}" class="save-word-btn ${isSaved ? "saved" : ""}" onclick="savePhrase('${p.en.replace(/'/g, "\'")}', '${p.hi.replace(/'/g, "\'")}', 'saveBtn_${id}_${idx}')">
+            ${isSaved ? "✓ Saved" : "+ Save"}
+          </button>
+        </div>
+      </div>
+    `;
+  }).join("");
+
+  currentQuizAnswer = l.quiz.answer;
+  const fb = document.getElementById("quizFeedback");
+  fb.className = "feedback-banner";
+  fb.textContent = "";
+  document.getElementById("quizQuestion").textContent = l.quiz.q;
+  document.getElementById("quizOptions").innerHTML = l.quiz.options.map((opt, i) => `<button class="answer" onclick="checkLessonQuiz(${i})">${opt}</button>`).join("");
+
+  const btn = document.getElementById("completeBtn");
+  btn.textContent = isAlreadyDone ? "🔁 Finish Review (+10 XP)" : "✅ Complete Lesson & Earn +25 XP";
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function checkLessonQuiz(choiceIdx) {
+  const fb = document.getElementById("quizFeedback");
+  if (choiceIdx === currentQuizAnswer) {
+    xp += 10;
+    saveProgress();
+    updateTopStats();
+    fb.className = "feedback-banner ok";
+    fb.textContent = "🎉 Shabash! Bilkul sahi jawab (+10 XP)!";
+    speakText("Awesome! Correct answer!");
+  } else {
+    hearts = Math.max(0, hearts - 1);
+    saveProgress();
+    updateTopStats();
+    fb.className = "feedback-banner err";
+    fb.textContent = "❌ Thoda galat hai (-1 Heart). Ek aur baar try karein!";
+  }
+}
+
+function completeLesson() {
+  if (!activeLessonId) return;
+  const wasDone = completedIds.has(activeLessonId);
+  completedIds.add(activeLessonId);
+  xp += wasDone ? 10 : 25;
+  saveProgress();
+  updateTopStats();
+  updateProfile();
+  closeLesson();
+}
+
+function closeLesson() {
+  stopSpeaking();
+  activeLessonId = null;
+  document.getElementById("lessonReaderView").classList.add("hidden");
+  document.getElementById("lessonsListView").classList.remove("hidden");
+  renderLessonsList();
+}
+
+function startQuickJokeQuiz() {
+  const item = QUICK_QUIZZES[Math.floor(Math.random() * QUICK_QUIZZES.length)];
+  const box = document.getElementById("quickQuizBox");
+  const fb = document.getElementById("quickQuizFeedback");
+  fb.className = "feedback-banner";
+  fb.textContent = "";
+  box.classList.remove("hidden");
+  document.getElementById("quickQuizPrompt").textContent = item.q;
+  document.getElementById("quickQuizOptions").innerHTML = item.options.map((opt, idx) => `<button class="answer" onclick="handleQuickQuiz(${idx}, ${item.answer})">${opt}</button>`).join("");
+}
+
+function handleQuickQuiz(chosen, correct) {
+  const fb = document.getElementById("quickQuizFeedback");
+  if (chosen === correct) {
+    xp += 15;
+    saveProgress();
+    updateTopStats();
+    fb.className = "feedback-banner ok";
+    fb.textContent = "😂 Sahi pakde! +15 XP mila!";
+  } else {
+    hearts = Math.max(0, hearts - 1);
+    saveProgress();
+    updateTopStats();
+    fb.className = "feedback-banner err";
+    fb.textContent = "😄 Close! Agli baar pakka sahi hoga (-1 Heart).";
+  }
+}
+
+function setAiPrompt(txt) {
+  document.getElementById("aiUserInput").value = txt;
+}
+
+function tellFunnyJoke() {
+  const j = JOKES[Math.floor(Math.random() * JOKES.length)];
+  lastAiText = `${j.en} — ${j.hi}`;
+  xp += 5;
+  saveProgress();
+  updateTopStats();
+  document.getElementById("aiOutputText").innerHTML = `
+    <div style="font-weight:700;color:#fde047;margin-bottom:6px;">😂 "${j.en}"</div>
+    <div>${j.hi}</div>
+    <div class="small" style="margin-top:6px;color:#34d399;">+5 XP for having a laugh & learning!</div>
+  `;
+  speakText(j.en);
+}
+
+function askFunnyAi() {
+  const raw = (document.getElementById("aiUserInput").value || "").trim();
+  if (!raw) {
+    tellFunnyJoke();
+    return;
+  }
+  const lower = raw.toLowerCase();
+  if (lower.includes("joke") || lower.includes("चुटकुला") || lower.includes("मजाक") || lower.includes("मज़ाक")) {
+    tellFunnyJoke();
+    return;
+  }
+  xp += 10;
+  saveProgress();
+  updateTopStats();
+
+  let corrected = raw.charAt(0).toUpperCase() + raw.slice(1);
+  if (!/[.!?]$/.test(corrected)) corrected += ".";
+  const funLine = "Haha, I love your energy! 😄 Keep practicing a little every day and you'll speak English like a pro!";
+  const replyHtml = `
+    <div><b>आपने लिखा:</b> "${raw}"</div>
+    <div style="margin-top:6px;color:#34d399;"><b>इंग्लिश सुधार / सुझाव:</b> "${corrected}"</div>
+    <div style="margin-top:6px;color:#f9a8d4;"><b>मज़ाकिया AI दोस्त:</b> ${funLine}</div>
+  `;
+  lastAiText = `${corrected} ${funLine}`;
+  document.getElementById("aiOutputText").innerHTML = replyHtml;
+  speakText(corrected);
+}
+
+function speakAiOutput() {
+  if (lastAiText) speakText(lastAiText);
+}
+
+function savePhrase(en, hi, btnId) {
+  if (!savedWords.some(w => w.en.toLowerCase() === en.toLowerCase())) {
+    savedWords.unshift({ en, hi });
+    saveProgress();
+    updateTopStats();
+    renderSavedWords();
+  }
+  const btn = document.getElementById(btnId);
+  if (btn) {
+    btn.classList.add("saved");
+    btn.textContent = "✓ Saved";
+  }
+}
+
+function deleteSavedWord(idx) {
+  savedWords.splice(idx, 1);
+  saveProgress();
+  updateTopStats();
+  renderSavedWords();
+}
+
+function renderSavedWords() {
+  const box = document.getElementById("savedWordsList");
+  if (!savedWords.length) {
+    box.innerHTML = `<div class="small">अभी कोई शब्द सेव नहीं है। किसी भी लेसन में <b>+ Save</b> दबाएं।</div>`;
+    return;
+  }
+  box.innerHTML = savedWords.map((w, i) => `
+    <div class="saved-word-item">
+      <div>
+        <div class="phrase-en">${w.en}</div>
+        <div class="phrase-hi">${w.hi}</div>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <button class="audio-btn" onclick="speakText('${w.en.replace(/'/g, "\'")}')">🔊</button>
+        <button class="del-btn" onclick="deleteSavedWord(${i})">✕</button>
+      </div>
+    </div>
+  `).join("");
+}
+
+function updateProfile() {
+  document.getElementById("statsSummaryBox").innerHTML = `
+    • Completed Lessons: <b>${completedIds.size} / ${LESSONS.length}</b><br>
+    • Total XP: <b>${xp}</b><br>
+    • Streak: <b>${streak} day(s)</b><br>
+    • Hearts: <b>${hearts} / 5</b><br>
+    • Saved Words: <b>${savedWords.length}</b>
+  `;
+}
+
+function switchTab(tabName) {
+  stopSpeaking();
+  ["lessons", "ai", "vocab", "profile"].forEach(t => {
+    document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== tabName);
+  });
+  document.querySelectorAll(".nav-btn").forEach(b => {
+    b.classList.toggle("active", b.dataset.tab === tabName);
+  });
+  if (tabName === "lessons") {
+    closeLesson();
+  } else if (tabName === "vocab") {
+    renderSavedWords();
+  } else if (tabName === "profile") {
+    updateProfile();
+  }
+}
+
+loadProgress();
+updateTopStats();
+renderLessonsList();
+renderSavedWords();
+updateProfile();
+</script>
+
+</body>
+</html>
